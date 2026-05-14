@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>F de Fisher - Varianzas (Completo)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{margin:0;font-family:Arial;background:#eef2f7;}
+.header{background:#0f2d4a;color:white;padding:20px;text-align:center;font-size:22px;font-weight:bold;}
+.container{padding:20px;}
+.card{background:white;padding:20px;margin-top:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.08);}
+table{width:100%;border-collapse:collapse;}
+th,td{border:1px solid #ddd;padding:10px;text-align:center;}
+th{background:#1f4e79;color:white;}
+button{padding:12px;background:#1f4e79;color:white;border:none;border-radius:8px;cursor:pointer;}
+button:hover{background:#163a5c;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="header">📊 F DE FISHER - COMPARACIÓN DE VARIANZAS</div>
+
+<div class="container">
+
+<div class="card">
+<h3>📌 Hipótesis</h3>
+<p><b>H0:</b> σA² = σB²</p>
+<p><b>H1:</b> σA² ≠ σB²</p>
+</div>
+
+<div class="card">
+<h3>📊 Datos</h3>
+<table>
+<tr><th>Máquina A</th><th>Máquina B</th></tr>
+<tr><td>50</td><td>60</td></tr>
+<tr><td>52</td><td>55</td></tr>
+<tr><td>49</td><td>65</td></tr>
+<tr><td>51</td><td>58</td></tr>
+<tr><td>50</td><td>62</td></tr>
+<tr><td>52</td><td>57</td></tr>
+<tr><td>48</td><td>63</td></tr>
+<tr><td>51</td><td>59</td></tr>
+</table>
+
+<button onclick="calcular()">Calcular F de Fisher</button>
+</div>
+
+<div class="card hidden" id="tabla">
+<h3>🧮 Resultados</h3>
+<table>
+<tr><th>Concepto</th><th>Valor</th></tr>
+<tr><td>Varianza A</td><td id="va"></td></tr>
+<tr><td>Varianza B</td><td id="vb"></td></tr>
+<tr><td>F calculada</td><td id="f"></td></tr>
+<tr><td>Decisión</td><td id="dec"></td></tr>
+</table>
+</div>
+
+<div class="card hidden" id="grafica">
+<h3>📈 Comparación de varianzas</h3>
+<canvas id="chart"></canvas>
+</div>
+
+<div class="card hidden" id="interpretacion">
+<h3>📌 Interpretación</h3>
+<div id="txt"></div>
+</div>
+
+</div>
+
+<script>
+let chart;
+
+function varianza(arr){
+let m = arr.reduce((a,b)=>a+b)/arr.length;
+return arr.reduce((a,b)=>a+Math.pow(b-m,2),0)/(arr.length-1);
+}
+
+function calcular(){
+
+let A=[50,52,49,51,50,52,48,51];
+let B=[60,55,65,58,62,57,63,59];
+
+let vA = varianza(A);
+let vB = varianza(B);
+
+let F = (vA>vB)? vA/vB : vB/vA;
+
+let decision = (F>3.5)
+? "✔ Se RECHAZA H0"
+: "❌ NO se rechaza H0";
+
+// tabla
+va.innerText = vA.toFixed(2);
+vb.innerText = vB.toFixed(2);
+f.innerText = F.toFixed(2);
+dec.innerText = decision;
+
+// interpretación
+let texto = "<b>F calculada:</b> "+F.toFixed(2)+"<br>";
+
+if(F>3.5){
+texto += "Las máquinas presentan variabilidad diferente en su producción.";
+}else{
+texto += "Las máquinas tienen variabilidad similar en su producción.";
+}
+
+txt.innerHTML = texto;
+
+// mostrar
+["tabla","grafica","interpretacion"].forEach(id=>document.getElementById(id).style.display="block");
+
+// gráfico
+if(chart) chart.destroy();
+chart = new Chart(document.getElementById("chart"),{
+  type:"bar",
+  data:{
+    labels:["Máquina A","Máquina B"],
+    datasets:[{
+      label:"Varianza",
+      data:[vA,vB]
+    }]
+  }
+});
+}
+</script>
+
+</body>
+</html>
+
